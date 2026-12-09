@@ -7,6 +7,7 @@
 """
 
 from datetime import UTC, datetime
+from typing import Any
 
 from app.models import Item, ItemCreate
 
@@ -31,6 +32,14 @@ class ItemStorage:
 
     def get(self, item_id: int) -> Item | None:
         return self._items.get(item_id)
+
+    def update(self, item_id: int, changes: dict[str, Any]) -> Item | None:
+        item = self._items.get(item_id)
+        if item is None:
+            return None
+        updated = item.model_copy(update=changes)
+        self._items[item_id] = updated
+        return updated
 
     def delete(self, item_id: int) -> bool:
         return self._items.pop(item_id, None) is not None
