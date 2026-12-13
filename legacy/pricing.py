@@ -5,53 +5,78 @@
 будете на ЛР3, і ті самі тести мають лишитись зеленими без жодної правки.
 """
 
+# Знижка за кількість: рядок замовлення від 10 штук дешевшає на 5%.
+BULK_QUANTITY = 10
+BULK_DISCOUNT = 0.05
 
-def calculate_order_total(items, customer_type, promo_code, region):
+# Пороги суми замовлення для знижок за типом клієнта.
+MEDIUM_ORDER_THRESHOLD = 500
+LARGE_ORDER_THRESHOLD = 1000
+
+# Знижки за типом клієнта: (для сум понад 500, для сум понад 1000).
+CUSTOMER_DISCOUNTS = {
+    "regular": (0.05, 0.1),
+    "vip": (0.1, 0.15),
+    "staff": (0.15, 0.2),
+}
+
+# Промокоди.
+WELCOME_DISCOUNT = 0.05
+SPRING_MIN_TOTAL = 300
+SPRING_DISCOUNT_AMOUNT = 50
+
+# Доставка: (ціна для малого замовлення, ціна понад поріг). Для "local" вона 0.
+DELIVERY_THRESHOLD = 800
+DELIVERY_PRICES = {
+    "national": (60, 0),
+    "international": (150, 100),
+}
+
+
+def _items_total(items):
     total = 0
     for item in items:
-        if item["quantity"] > 0:
-            if item["price"] > 0:
-                line = item["price"] * item["quantity"]
-                if item["quantity"] >= 10:
-                    line = line - line * 0.05
-                total = total + line
+        if item["quantity"] <= 0 or item["price"] <= 0:
+            continue
+        line = item["price"] * item["quantity"]
+        if item["quantity"] >= BULK_QUANTITY:
+            line = line - line * BULK_DISCOUNT
+        total = total + line
+    return total
 
-    if customer_type == "regular":
-        if total > 1000:
-            total = total - total * 0.1
-        elif total > 500:
-            total = total - total * 0.05
-    elif customer_type == "vip":
-        if total > 1000:
-            total = total - total * 0.15
-        elif total > 500:
-            total = total - total * 0.1
-    elif customer_type == "staff":
-        if total > 1000:
-            total = total - total * 0.2
-        elif total > 500:
-            total = total - total * 0.15
 
+def _apply_customer_discount(total, customer_type):
+    rates = CUSTOMER_DISCOUNTS.get(customer_type)
+    if rates is None:
+        return total
+    medium_rate, large_rate = rates
+    if total > LARGE_ORDER_THRESHOLD:
+        return total - total * large_rate
+    if total > MEDIUM_ORDER_THRESHOLD:
+        return total - total * medium_rate
+    return total
+
+
+def _apply_promo(total, promo_code):
     if promo_code == "WELCOME":
-        total = total - total * 0.05
-    if promo_code == "SPRING":
-        if total > 300:
-            total = total - 50
+        return total - total * WELCOME_DISCOUNT
+    if promo_code == "SPRING" and total > SPRING_MIN_TOTAL:
+        return total - SPRING_DISCOUNT_AMOUNT
+    return total
 
+
+def _delivery_cost(total, region):
     if region == "local":
-        delivery = 0
-    elif region == "national":
-        if total > 800:
-            delivery = 0
-        else:
-            delivery = 60
-    else:
-        if total > 800:
-            delivery = 100
-        else:
-            delivery = 150
+        return 0
+    zone = "national" if region == "national" else "international"
+    small_price, large_price = DELIVERY_PRICES[zone]
+    return large_price if total > DELIVERY_THRESHOLD else small_price
 
-    total = total + delivery
-    if total < 0:
-        total = 0
+
+def calculate_order_total(items, customer_type, promo_code, region):
+    total = _items_total(items)
+    total = _apply_customer_discount(total, customer_type)
+    total = _apply_promo(total, promo_code)
+    total = total + _delivery_cost(total, region)
+    total = max(total, 0)
     return round(total, 2)
