@@ -1,3 +1,5 @@
+[![CI](https://github.com/bohdanmuko/engineering-culture-mukomela-kn42/actions/workflows/ci.yml/badge.svg)](https://github.com/bohdanmuko/engineering-culture-mukomela-kn42/actions/workflows/ci.yml)
+
 # Афіша подій
 
 Невеликий веб-сервіс для ведення афіші подій. Організатор заводить подію як
