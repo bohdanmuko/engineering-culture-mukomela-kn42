@@ -91,5 +91,5 @@ CONTRIBUTING.md     робоча угода: гілки, коміти, PR, Defin
 ## Запуск з релізу
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/bohdanmuko/engineering-culture-mukomela-kn42:v0.1.0
+docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/bohdanmuko/engineering-culture-mukomela-kn42:v0.1.1
 ```
