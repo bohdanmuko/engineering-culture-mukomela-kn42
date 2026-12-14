@@ -88,3 +88,8 @@ backlog.md          фічі з критеріями приймання
 CONTRIBUTING.md     робоча угода: гілки, коміти, PR, Definition of Done
 .env.example        перелік змінних оточення без значень
 ```
+## Запуск з релізу
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/bohdanmuko/engineering-culture-mukomela-kn42:v0.1.0
+```
