@@ -2,7 +2,7 @@
 
 ## Статус
 
-Accepted, 17.12.2026, https://github.com/bohdanmuko/engineering-culture-mukomela-kn42/pull/NN
+Accepted, 17.12.2026, https://github.com/bohdanmuko/engineering-culture-mukomela-kn42/pull/38
 
 ## Контекст
 
