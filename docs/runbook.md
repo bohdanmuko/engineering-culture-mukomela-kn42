@@ -30,13 +30,38 @@ curl http://127.0.0.1:8000/health
 docker ps
 ```
 
+Стан і лічильники:
+
+```bash
+curl -s http://127.0.0.1:8000/metrics
+```
+
+У відповіді `requests_total`, `errors_total`, `status_codes` і `duration_ms_p95`. Після перезапуску
+сервісу лічильники рахуються з нуля. Перевірка з кодом виходу, де 0 означає живий, а не 0 ні:
+
+```bash
+python3 tools/healthcheck.py http://127.0.0.1:8000
+```
+
 ## Де логи
 
-Сервіс пише в стандартний вивід, тому і з `make run`, і з `docker run` лог видно в тому самому терміналі, де його запущено. Для контейнера, запущеного у фоні:
+Сервіс пише в стандартний вивід по одному рядку JSON на запит: `ts`, `level`, `event`,
+`request_id`, `method`, `path`, `status`, `duration_ms`. З `make run` і з `docker run` без
+перенаправлення лог видно в тому самому терміналі. Для контейнера, запущеного у фоні:
 
 ```bash
 docker logs <ім'я або id контейнера>
 ```
+
+Щоб шукати по логу, пишіть його у файл (`*.log` у git не потрапляє):
+
+```bash
+make run > service.log 2>&1
+grep '"status": 5' service.log
+grep '"level": "warning"' service.log
+```
+
+Перший `grep` знаходить відповіді 5xx, другий усі 4xx.
 
 ## Як відкотити реліз
 
