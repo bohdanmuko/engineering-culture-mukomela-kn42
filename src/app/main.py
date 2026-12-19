@@ -65,6 +65,7 @@ def get_metrics() -> dict[str, Any]:
 def list_items(
     status: ItemStatus | None = None,
     sort: str = "created_at",
+    q: str | None = None,
 ) -> list[Item]:
     field = sort.lstrip("-")
     if field != "created_at":
@@ -72,6 +73,9 @@ def list_items(
     items = storage.list_all()
     if status is not None:
         items = [item for item in items if item.status == status]
+    if q:
+        needle = q.casefold()
+        items = [item for item in items if needle in item.title.casefold()]
     return sorted(items, key=lambda item: item.created_at, reverse=sort.startswith("-"))
 
 
