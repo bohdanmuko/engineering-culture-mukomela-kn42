@@ -70,3 +70,38 @@ grep '"level": "warning"' service.log
 ```bash
 docker run --rm -p 8000:8000 ghcr.io/bohdanmuko/engineering-culture-mukomela-kn42:v0.1.0
 ```
+
+## Сервіс віддає 500
+
+Приклад: `postmortems/2026-12-19-items-500.md`. Якщо вивід сервісу перенаправлено в інший файл, ніж `service.log`, підставте його.
+
+Як побачити, що сервіс почав віддавати 500:
+
+```bash
+grep -c '"status": 500' service.log
+curl -s http://127.0.0.1:8000/metrics
+```
+
+Як знайти початок і причину:
+
+```bash
+grep -m1 '"status": 500' service.log
+grep -m1 -B8 -E '^[A-Za-z]+(Error|Exception)' service.log
+```
+
+Що зробити першим: відкотити останню зміну через гілку і pull request, хеш покаже `git log`:
+
+```bash
+git switch main && git pull
+git --no-pager log --oneline -5
+git switch -c fix/revert-last-change
+git revert --no-edit ХЕШ_КОМІТУ
+git push -u origin HEAD
+```
+
+Після злиття перезапустіть сервіс і переконайтесь, що аварію закрито (навантаження довше за півтори хвилини):
+
+```bash
+python3 tools/healthcheck.py http://127.0.0.1:8000; echo $?
+python3 tools/load.py --seconds 120
+```
