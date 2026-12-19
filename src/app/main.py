@@ -12,6 +12,7 @@ from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus
 from app.observability import configure_logging, log_event, log_request, metrics
+from app.reports import router as reports_router
 from app.storage import storage
 from app.summary import router as summary_router
 
@@ -23,6 +24,7 @@ app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.li
 
 log_event(logging.INFO, "service.start", app_name=settings.app_name, app_env=settings.app_env)
 app.include_router(summary_router)
+app.include_router(reports_router)
 
 
 def _elapsed_ms(started: float) -> float:
