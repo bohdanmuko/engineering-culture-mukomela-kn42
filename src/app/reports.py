@@ -3,10 +3,11 @@
 import csv
 import io
 import os
+import re
 from abc import ABC, abstractmethod
 from collections import Counter
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, HTTPException, Response
 
 from app.models import Item
 from app.storage import storage
@@ -15,6 +16,7 @@ router = APIRouter(prefix="/reports")
 
 FIELDS = ("id", "title", "status", "created_at")
 EXPORT_DIR = "exports"
+SAFE_FILENAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}")
 
 
 def _as_row(item: Item) -> list[str]:
@@ -60,8 +62,13 @@ def summary() -> dict[str, int]:
 @router.get("/export.csv")
 def export_csv(filename: str = "items.csv") -> Response:
     """Віддає CSV і лишає копію у теці експорту."""
+    if not SAFE_FILENAME.fullmatch(filename):
+        raise HTTPException(status_code=400, detail="Недопустиме ім'я файла")
+    target = os.path.realpath(os.path.join(EXPORT_DIR, filename))
+    if os.path.dirname(target) != os.path.realpath(EXPORT_DIR):
+        raise HTTPException(status_code=400, detail="Недопустиме ім'я файла")
     content = ReportFormatterFactory.create("csv").render(storage.list_all())
     os.makedirs(EXPORT_DIR, exist_ok=True)
-    with open(os.path.join(EXPORT_DIR, filename), "w", encoding="utf-8", newline="") as handle:
+    with open(target, "w", encoding="utf-8", newline="") as handle:
         handle.write(content)
     return Response(content=content, media_type="text/csv")
