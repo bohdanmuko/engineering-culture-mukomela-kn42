@@ -34,13 +34,16 @@ class RecentWindow:
 
         if not self._rotated and time.monotonic() - self._started >= WINDOW_SECONDS:
             self._rotated = True
-
-        if self._rotated:
             # Нове вікно: значення з попередньої зміни більше не репрезентативні.
+            # Очищуємо один раз у момент оновлення, а не на кожному виклику.
             self._seen.clear()
 
         if self._calls % SAMPLE_EVERY:
             self._seen.append(count)
+            return None
+
+        if not self._seen:
+            # Одразу після оновлення вікна даних ще немає, середнього нема з чого рахувати.
             return None
 
         return round(sum(self._seen) / len(self._seen), 2)
